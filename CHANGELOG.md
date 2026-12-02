@@ -1,5 +1,21 @@
 ## [Unreleased]
 
+### 🚀 New Features
+
+#### 字幕导入解析（SRT/VTT round-trip）
+- **`src/core/services/subtitle/subtitle-parsers.ts`（新建）**：与 `subtitle-formatters.ts` 的导出能力形成往返闭环
+  - `srtToTrack` / `vttToTrack`：解析 SRT/VTT 内容为 `SubtitleTrack`，宽容模式——坏块跳过并计数（`skipped`），不整体失败
+  - `parseTimestamp`：兼容 `HH:MM:SS,mmm`（SRT）、`HH:MM:SS.mmm` / `MM:SS.mmm`（VTT），非法输入返回 null
+  - `parseSubtitleContent`：按 WEBVTT 头自动检测格式
+  - `shiftTrack`：整体平移时间轴，越界条目裁剪/丢弃（导入外部字幕与本地素材对齐场景）
+  - `mergeTracks`：双轨道按时间排序合并（双语字幕、分段拼接场景）
+  - VTT 头 / NOTE / STYLE / REGION 元数据块静默忽略，不计入 skipped
+- **`subtitle-parsers.test.ts`（31 个测试）**：含与 formatters 的 round-trip 一致性验证（导出→导入时间与文本无损）
+
+### 🐛 Bug Fixes
+
+- **`package-lock.json` 修复 207 个无法访问的镜像 URL**：锁定文件中 207 个包的 `resolved` 字段硬编码为 `http://mirrors.tencentyun.com/npm/`（腾讯云内网镜像，公网无法解析），导致任何非腾讯云内网环境 `npm ci` 全部失败。统一替换为 `https://registry.npmjs.org/`（integrity 哈希不变，安全等价），外部贡献者可正常复现构建
+
 ### 📝 Docs
 
 - **README.md 重写**（commit `69363cda`）：口径校准 10 LLM Provider（openai / anthropic / google / alibaba-qwen / zhipu / iflytek / deepseek / moonshot / local / custom，验证自 `src/core/config/ai-models/providers.ts`）；分离 "这是什么 / 特性 / 快速开始 / 架构 / 目录" 5 大段；文档导航拆为用户指南 / 开发文档 / 参考 3 组。
