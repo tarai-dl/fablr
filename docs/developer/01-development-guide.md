@@ -1,59 +1,52 @@
-# 本地开发与环境搭建
+# Fablr 历史代码开发指南
 
-## 1. 前置依赖要求
+> Fablr 已停止独立维护。本页只记录历史代码和开发方式。当前版本、发布和支持信息请查看 [soli-lume（剧枢）](https://github.com/Agions/soli-lume)。
 
-在开始开发 Fablr 之前，请确保本地已安装以下环境：
+## 开发环境
 
-- **Node.js**: `>= 20.0.0` (推荐 Node 20 LTS)
-- **pnpm**: `>= 9.0.0` (包管理器)
-- **Rust**: `>= 1.80.0` (`rustup update stable`)
-- **系统底层依赖**：
-  - **macOS**：Xcode Command Line Tools (`xcode-select --install`)
-  - **Linux (Ubuntu/Debian)**：`sudo apt-get install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev`
-  - **Windows**：Visual Studio 2022 C++ 生成工具 + WebView2
+- Node.js 20 或更高版本。仓库工作流使用 Node.js 20。
+- npm。依赖应根据 `package-lock.json` 使用 `npm ci` 安装。
+- Rust stable 工具链，用于 Tauri 桌面端和 Rust 后端。
+- 当前操作系统对应的 Tauri 系统依赖。请参阅 [Tauri 2 前置条件](https://v2.tauri.app/start/prerequisites/)。
 
----
+视频相关功能会调用系统可找到的 FFmpeg / FFprobe。语音识别依赖 Python 和 `faster-whisper`。TTS 调用外部 `edge-tts` 命令。它们属于运行时依赖，并不等同于 npm 安装的前端依赖。
 
-## 2. 源码克隆与依赖安装
+## 获取源码和安装依赖
 
 ```bash
-# 1. 克隆代码仓库
-git clone https://github.com/Agions/fablr.git
+git clone https://github.com/tarai-dl/fablr.git
 cd fablr
-
-# 2. 安装 Monorepo 所有依赖 (基于 pnpm workspace)
-pnpm install
-
-# 3. 编译 Packages
-npm run build
+npm ci
 ```
 
----
+## 启动和构建
 
-## 3. 本地启动开发服务器
-
-### 启动桌面端调试 (Tauri 2 + Vite 实时热重载)
 ```bash
-npm run tauri dev
-```
-此命令将同时启动前端 Vite 开发服务器与 Rust 后端，并在本地弹出原生桌面窗口。支持 React 组件与 CSS 的 HMR 毫秒级热更新。
-
-### 仅启动纯前端 Web 调试
-```bash
+# 启动 Vite 前端开发服务器
 npm run dev
+
+# 启动 Tauri 桌面开发环境
+npm run tauri -- dev
+
+# 构建前端
+npm run build
+
+# 构建桌面应用
+npm run tauri -- build
 ```
-用于快速调试前端页面布局、Canvas 时间轴渲染与组件交互。
 
----
+若运行时找不到 FFmpeg 或 Python，可使用源码中的环境变量配置路径：`FABLR_FFMPEG_PATH` 和 `FABLR_PYTHON_PATH`。`edge-tts` 可通过 `FABLR_EDGE_TTS_PATH` 指定。变量解析逻辑位于 `src-tauri/crates/media/src/binary/resolver.rs`、`src-tauri/crates/media/src/subtitle/transcribe.rs` 和 `src-tauri/crates/media/src/ai_engine/tts_core.rs`。
 
-## 4. 常用开发脚本清单
+## 常用 npm 脚本
 
-| 命令 | 说明 |
-| :--- | :--- |
-| `npm run type-check` | 执行 TypeScript 全局强类型检查 (`tsc --noEmit`) |
-| `npm run lint` | 执行 ESLint 代码规范扫描 |
-| `npm run test` | 运行 Vitest 单元测试与快照测试 |
-| `npm run test:ci` | 运行带覆盖率门禁的完整测试套件 |
-| `npm run verify:all` | 运行项目级门禁校验（0-antd、命名规范、循环依赖检查） |
-| `npm run docs:dev` | 本地启动 VitePress 文档预览服务器 |
-| `npm run docs:build` | 编译构建生产版本文档站点 |
+| 命令 | 用途 |
+| --- | --- |
+| `npm run type-check` | TypeScript 类型检查 |
+| `npm run lint` | ESLint 检查 |
+| `npm run test:run` | 运行 Vitest 测试 |
+| `npm run test:ci` | 运行带覆盖率的 Vitest 测试 |
+| `npm run verify:all` | 运行仓库定义的静态检查脚本 |
+| `npm run docs:dev` | 本地预览 VitePress 文档 |
+| `npm run docs:build` | 构建 VitePress 文档 |
+
+具体脚本定义见仓库根目录的 `package.json`。项目工作流和依赖版本可能调整，运行前可先查看 `.github/workflows/`。

@@ -31,13 +31,13 @@ export const ScriptGeneratorCard: React.FC<ScriptGeneratorCardProps> = ({
             </div>
             <div>
               <div className="text-sm font-bold text-white flex items-center gap-2">
-                AI 智能编剧研磨中枢
+                本地剧本示例生成
                 <span className="text-[10px] text-cyan-300 bg-cyan-950/60 border border-cyan-700/40 px-2 py-0.5 rounded-full font-medium">
-                  多 Agent 实时联动
+                  本地预设流程
                 </span>
               </div>
               <div className="text-[11px] text-text-tertiary">
-                自动识别原片核心转折点，一键生成结构化分段剧本
+                根据预设内容生成剧本示例，不分析原片或调用模型
               </div>
             </div>
           </div>
@@ -51,7 +51,7 @@ export const ScriptGeneratorCard: React.FC<ScriptGeneratorCardProps> = ({
               }`}
               onClick={() => onGenreChange('short_drama')}
             >
-              🔥 爆款短剧
+              🔥 短剧示例
             </button>
             <button
               className={`px-3 py-1 text-xs rounded-md font-medium transition-all cursor-pointer ${
@@ -61,7 +61,7 @@ export const ScriptGeneratorCard: React.FC<ScriptGeneratorCardProps> = ({
               }`}
               onClick={() => onGenreChange('movie_recap')}
             >
-              🎬 电影深度解说
+              🎬 电影示例
             </button>
             <button
               className={`px-3 py-1 text-xs rounded-md font-medium transition-all cursor-pointer ${
@@ -71,7 +71,7 @@ export const ScriptGeneratorCard: React.FC<ScriptGeneratorCardProps> = ({
               }`}
               onClick={() => onGenreChange('suspense')}
             >
-              🕵️ 悬疑探案
+              🕵️ 悬疑示例
             </button>
           </div>
         </div>
@@ -80,10 +80,10 @@ export const ScriptGeneratorCard: React.FC<ScriptGeneratorCardProps> = ({
           <div className="flex items-center justify-between text-xs text-text-secondary">
             <span className="font-semibold text-white flex items-center gap-1.5">
               <Bot size={13} className="text-purple-400" />
-              创作提示词或剧情主线 (可选)：
+              示例梗概文本（可选）：
             </span>
             <span className="text-[10px] text-text-tertiary">
-              支持输入角色动机、特定反转点或解说语气
+              生成后显示为梗概，不改变预设分镜
             </span>
           </div>
           <textarea
@@ -91,7 +91,7 @@ export const ScriptGeneratorCard: React.FC<ScriptGeneratorCardProps> = ({
             rows={3}
             value={customPrompt}
             onChange={e => onPromptChange(e.target.value)}
-            placeholder="例如：开头前3秒突出男主隐忍3年后的打脸瞬间，语速偏快，语气带强烈悬念与情绪压迫感..."
+            placeholder="输入本地示例梗概。不会发送到 AI 服务。"
           />
         </div>
 
@@ -101,19 +101,19 @@ export const ScriptGeneratorCard: React.FC<ScriptGeneratorCardProps> = ({
               className="px-2.5 py-1 text-[11px] bg-white/5 hover:bg-white/10 text-text-secondary hover:text-white rounded border border-white/8 cursor-pointer transition-colors"
               onClick={() => onPromptChange('突出反转与打脸，高潮部分情绪激昂，结尾留下悬念')}
             >
-              ⚡ 强情绪反转
+              填入反转示例
             </button>
             <button
               className="px-2.5 py-1 text-[11px] bg-white/5 hover:bg-white/10 text-text-secondary hover:text-white rounded border border-white/8 cursor-pointer transition-colors"
               onClick={() => onPromptChange('注重细节与心理博弈，层层推进真相')}
             >
-              🕵️ 烧脑悬疑
+              填入悬疑示例
             </button>
             <button
               className="px-2.5 py-1 text-[11px] bg-white/5 hover:bg-white/10 text-text-secondary hover:text-white rounded border border-white/8 cursor-pointer transition-colors"
-              onClick={() => onPromptChange('快节奏口语化，适合短视频完播率冲刺')}
+              onClick={() => onPromptChange('节奏明快，适合短视频表达')}
             >
-              🚀 短视频快节奏
+              填入节奏示例
             </button>
           </div>
 
@@ -130,7 +130,7 @@ export const ScriptGeneratorCard: React.FC<ScriptGeneratorCardProps> = ({
               disabled={isGenerating}
             >
               <Sparkles size={13} />
-              <span>{isGenerating ? 'AI 正在分析并研磨中...' : '一键 AI 生成 4 段骨架'}</span>
+              <span>{isGenerating ? '正在准备示例内容...' : '生成本地示例剧本'}</span>
             </button>
           </div>
         </div>

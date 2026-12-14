@@ -49,9 +49,9 @@ export const ScriptCardItem: React.FC<ScriptCardItemProps> = ({
           {config.icon}
           <span>{block.title}</span>
         </div>
-        {block.isAiGenerated && (
+        {block.isExampleContent && (
           <span className="text-[9px] bg-purple-950/60 text-purple-400 border border-purple-800/40 px-1.5 py-0.5 rounded-full font-medium">
-            AI 生成
+            本地示例
           </span>
         )}
 
@@ -60,13 +60,13 @@ export const ScriptCardItem: React.FC<ScriptCardItemProps> = ({
           {block.durationEstimate > 0 && (
             <span className="flex items-center gap-1 text-[10px] text-text-tertiary bg-white/5 border border-white/8 px-2 py-0.5 rounded-full">
               <Clock size={9} />
-              配音约 {formatDuration(block.durationEstimate)}
+              文本时长估算 {formatDuration(block.durationEstimate)}
             </span>
           )}
           <button
             className="text-[10px] text-text-tertiary hover:text-white px-1.5 py-0.5 rounded cursor-pointer"
             onClick={() => onAiPolish(block.id)}
-            title="AI 润色"
+            title="AI 润色尚未接入"
           >
             <Wand2 size={11} />
           </button>
@@ -104,13 +104,13 @@ export const ScriptCardItem: React.FC<ScriptCardItemProps> = ({
               className="text-[10px] text-purple-400 hover:text-purple-300 flex items-center gap-1 cursor-pointer"
               onClick={() => onAiContinue(block.id)}
             >
-              <RefreshCw size={10} /> AI 续写
+              <RefreshCw size={10} /> AI 续写尚未接入
             </button>
             <button
               className="text-[10px] text-purple-400 hover:text-purple-300 flex items-center gap-1 cursor-pointer"
               onClick={() => onAiPolish(block.id)}
             >
-              <Wand2 size={10} /> AI 润色
+              <Wand2 size={10} /> AI 润色尚未接入
             </button>
             <span className="ml-auto text-[10px] text-text-tertiary">
               {block.content.replace(/\s/g, '').length} 字

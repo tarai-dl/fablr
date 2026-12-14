@@ -1,81 +1,55 @@
-# 剧工 (Fablr) — 开发者贡献指南
+# Fablr 历史代码贡献说明
 
-感谢你对「剧工 (Fablr)」开源项目的关注！我们欢迎所有形式的贡献。
+Fablr（剧工）已停止独立维护。本仓库保留历史源代码，供查阅和按 [MIT License](LICENSE) 使用。后续项目、当前版本和产品文档请查看 [soli-lume（剧枢）](https://github.com/Agions/soli-lume)。
 
----
+你仍可以通过 fork 修改 Fablr，或向本仓库提交 Issue 和 Pull Request。由于项目不再独立维护，提交内容不保证获得审查、合并或发布。与当前产品有关的问题，请到 [soli-lume 仓库](https://github.com/Agions/soli-lume/issues)查看其维护情况和反馈方式。
 
-## 📋 1. 贡献流程
+## 本地准备
 
-### 1.1 准备工作
+仓库位于 `tarai-dl/fablr`，前端依赖使用 npm 和已提交的 lockfile。CI 工作流使用 Node.js 20 和 Node.js 22。
 
 ```bash
-# 克隆仓库
-git clone https://github.com/Agions/fablr.git
+git clone https://github.com/tarai-dl/fablr.git
 cd fablr
-
-# 安装前端依赖
-pnpm install
+npm ci
 ```
 
-### 1.2 创建特性分支
+仅运行前端开发服务器：
 
 ```bash
-# 从 main 分支拉取最新代码
-git checkout main
-git pull origin main
-
-# 创建特性分支
-git checkout -b feature/amazing-feature
-```
-
-### 1.3 本地开发与调试
-
-```bash
-# 启动前端热重载开发服务器
 npm run dev
-
-# 启动 Tauri 桌面端全栈开发环境
-pnpm tauri dev
 ```
 
----
-
-## 📝 2. 代码与命名规范
-
-严格遵守 [`docs/NAMING_AND_MODULARIZATION.md`](./docs/NAMING_AND_MODULARIZATION.md) 的标准：
-
-1. **命名规范**：
-   * 文件名：纯小写短横线 `kebab-case`（如 `video-player.tsx`, `audio-sync.ts`）；
-   * 函数名：简短有力的动宾风格（如 `get()`, `set()`, `load()`, `save()`, `init()`, `play()`, `seek()`）；
-   * 组件与类型：`PascalCase`（如 `VideoPlayer`, `Screenplay`）；
-2. **纯中文界面规范**：
-   * 所有面向用户的 UI 文案、提示与状态标签统一采用纯中文；
-3. **架构规范**：
-   * 严禁引入 Ant Design 相关库及组件；
-   * UI 基座全面基于原生 Tailwind CSS + `@base-ui/react` + `lucide-react`。
-
----
-
-## 🧪 3. 测试与质量验证
-
-在提交代码前，必须确保本地所有质量检查和测试通过：
+运行 Tauri 桌面开发版：
 
 ```bash
-# 运行全量规范与质量扫描（0 AntD、0 循环依赖、命名合规、Token 一致）
-npm run verify:all
-
-# 运行前端自动化测试套件
-npm run test:run
-
-# 运行前端生产打包构建
-npm run build
-
-# 运行 Rust 后端编译检查
-cd src-tauri && cargo check
+npm run tauri dev
 ```
 
----
+桌面构建还需要 Rust 工具链和当前操作系统对应的 Tauri 系统依赖。请参考 [Tauri 2 前置条件](https://v2.tauri.app/start/prerequisites/)。
 
-## 📄 4. 许可证与致谢
+## 代码检查
 
-贡献即表示你同意你的代码将在 MIT 许可证下发布。感谢所有创作者与开发者的支持！
+提交前可以按改动范围运行现有检查：
+
+```bash
+npm run type-check
+npm run lint
+npm run test:run
+npm run verify:all
+npm run build
+```
+
+如果修改 Rust 代码，也可以运行：
+
+```bash
+cargo check --manifest-path src-tauri/Cargo.toml --locked
+```
+
+这些命令对应当前 `package.json` 和仓库工作流。项目已停止独立维护，不能据此推断所有工作流仍会定期运行或提交会被接受。
+
+## 提交改动
+
+请让改动范围清晰，说明修改动机和手动验证情况，并避免在提交中包含 API 密钥、个人媒体或其他敏感数据。仓库现有检查脚本和周边代码可作为历史实现约定的参考。遇到文档与代码不一致时，以实际源码为准。
+
+Fablr 使用 MIT License。提交前请确认你有权按该许可证贡献相关代码或资料。

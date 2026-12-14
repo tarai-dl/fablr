@@ -1,13 +1,12 @@
 /**
- * 剧工 (Fablr) — 多 Agent 剧本研磨工坊 (Script Studio)
- * Sprint 2 重构版：结构化剧本骨架卡片视图
+ * 剧工 (Fablr) — 剧本工坊示例页面
+ * 页面使用本地预设内容展示剧本卡片编辑交互。
  *
- * 核心变化：
- *   - 废弃扁平分镜行列表，采用业界标杆 HeyGen/Descript 的"卡片骨架"设计
- *   - 4 类功能卡片：黄金3秒Hook + 主线幕卡 + 高潮反转卡 + 互动结尾卡
- *   - 每张卡片实时显示 TTS 配音时长估算（帮助博主感知视频节奏）
- *   - 卡片支持拖拽调序、AI续写、AI润色
- *   - 底部联动"以文剪片"视图接入 Workspace
+ * 页面功能：
+ *   - 展示开场、主线、高潮和结尾四类示例卡片
+ *   - 按文本长度估算时长，不连接 TTS
+ *   - 卡片操作仅提供本地示例与未接入状态提示
+ *   - 页面跳转会保留项目路由，不会自动传递素材或剧本文本
  */
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
@@ -87,6 +86,7 @@ export const ScriptStudioPage: React.FC = () => {
   const { projectId } = useParams<{ projectId?: string }>();
   const [blocks, setBlocks] = useState<ScriptBlock[]>([]);
   const [characters, setCharacters] = useState<CharacterItem[]>([]);
+  const [synopsis, setSynopsis] = useState('');
   const [projectTitle, setProjectTitle] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [totalDuration, setTotalDuration] = useState(0);
@@ -123,10 +123,11 @@ export const ScriptStudioPage: React.FC = () => {
       const generated = multiAgentDramaPipeline.generateScreenplay(projId, {
         title: projectTitle || '影视解说工程',
         genre,
-        sourceSummary: customPrompt || '原片素材深度分析，多镜头自动对齐与人物动机梳理',
+        sourceSummary: customPrompt || '本地示例梗概，未分析原片',
         targetPace: 'fast',
         voiceTone: genre === 'short_drama' ? 'dramatic' : genre === 'suspense' ? 'suspenseful' : 'entertaining',
       });
+      setSynopsis(generated.synopsis);
 
       const newBlocks: ScriptBlock[] = [];
 
@@ -142,7 +143,7 @@ export const ScriptStudioPage: React.FC = () => {
           durationEstimate: estimateDuration(hookText),
           linkedClipIds: [],
           collapsed: false,
-          isAiGenerated: true,
+          isExampleContent: true,
         });
       }
 
@@ -158,7 +159,7 @@ export const ScriptStudioPage: React.FC = () => {
           durationEstimate: estimateDuration(actText || '剧情主线逐步展开，核心矛盾浮出水面'),
           linkedClipIds: [],
           collapsed: false,
-          isAiGenerated: true,
+          isExampleContent: true,
         });
       }
 
@@ -174,7 +175,7 @@ export const ScriptStudioPage: React.FC = () => {
           durationEstimate: estimateDuration(climaxText || '真相在这一刻彻底揭露，所有人都没想到结局会是这样'),
           linkedClipIds: [],
           collapsed: false,
-          isAiGenerated: true,
+          isExampleContent: true,
         });
       }
 
@@ -188,7 +189,7 @@ export const ScriptStudioPage: React.FC = () => {
         durationEstimate: estimateDuration(endingText),
         linkedClipIds: [],
         collapsed: false,
-        isAiGenerated: true,
+        isExampleContent: true,
       });
 
       // 提取人物
@@ -206,7 +207,7 @@ export const ScriptStudioPage: React.FC = () => {
       setBlocks(newBlocks);
       setCharacters(parsedChars);
       setIsGenerating(false);
-      notify.success('多 Agent 剧本研磨完成！已生成 4 段结构卡片与人物关系小传。');
+      notify.info('已生成本地示例内容，没有调用 AI 模型。');
     }, 800);
   }, [projectId, projectTitle, selectedGenre, customPrompt]);
 
@@ -231,7 +232,7 @@ export const ScriptStudioPage: React.FC = () => {
       durationEstimate: 0,
       linkedClipIds: [],
       collapsed: false,
-      isAiGenerated: false,
+      isExampleContent: false,
     };
     if (!afterId) {
       setBlocks(prev => [...prev, newBlock]);
@@ -250,11 +251,11 @@ export const ScriptStudioPage: React.FC = () => {
   }, []);
 
   const handleAiPolish = useCallback((_id: string) => {
-    notify.success('AI 润色完成：已优化该段台词的节奏感与口语化程度！');
+    notify.info('AI 润色尚未接入，卡片内容没有改变。');
   }, []);
 
   const handleAiContinue = useCallback((_id: string) => {
-    notify.info('AI 正在根据上下文续写下一段内容...');
+    notify.info('AI 续写尚未接入，卡片内容没有改变。');
   }, []);
 
   // ─── 渲染 ─────────────────────────────────────────────────────────────────
@@ -285,6 +286,12 @@ export const ScriptStudioPage: React.FC = () => {
             />
           ) : (
             <div className="flex flex-col gap-3">
+              {synopsis && (
+                <section className="rounded-xl border border-white/8 bg-[#111220] p-4" aria-label="示例梗概">
+                  <h2 className="mb-2 text-xs font-semibold text-text-secondary">示例梗概</h2>
+                  <p className="whitespace-pre-wrap text-sm text-text-primary">{synopsis}</p>
+                </section>
+              )}
               {blocks.map(block => (
                 <ScriptCardItem
                   key={block.id}
@@ -317,7 +324,7 @@ export const ScriptStudioPage: React.FC = () => {
           )}
         </main>
 
-        {/* ── 右侧：多 Agent 状态 + 人物小传 + 节奏摘要 ── */}
+        {/* ── 右侧：示例流程 + 人物小传 + 时长估算 ── */}
         <ScriptStudioSidebar
           blocks={blocks}
           characters={characters}

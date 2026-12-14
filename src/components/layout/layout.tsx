@@ -217,7 +217,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <Command size={15} />
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6}>
-                快捷键清单 (Cmd+/)
+                快捷键清单 (?)
               </TooltipContent>
             </Tooltip>
 

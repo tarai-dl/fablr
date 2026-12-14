@@ -1,45 +1,38 @@
-# 质量门禁与测试规范
+# 历史代码测试与检查
 
-## 1. 自动化质量门禁体系
+> Fablr 已停止独立维护。本页只记录历史代码和检查方式。当前版本、发布和支持信息请查看 [soli-lume（剧枢）](https://github.com/Agions/soli-lume)。
 
-Fablr 建立了极其严苛的工程化与自动化测试门禁体系，确保每次提交与 PR 均保持 100% 可构建与高质量：
-
-```mermaid
-graph TD
-    classDef pass fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#fff;
-
-    PR[代码提交 / PR 发起] --> G1[1. TypeScript 强类型校验<br/>tsc --noEmit]:::pass
-    PR --> G2[2. 166 套件自动化单元测试<br/>vitest run > 2500 用例]:::pass
-    PR --> G3[3. 架构规范校验<br/>check-antd / check-circular]:::pass
-    PR --> G4[4. Rust 后端安全检查<br/>cargo check & cargo test]:::pass
-    
-    G1 & G2 & G3 & G4 --> PASS[Quality Gate Passed: 允许合并发布]
-```
-
----
-
-## 2. 核心架构约束规则
-
-### 2.1 UI 约束：严禁引入 Ant Design (0-antd 策略)
-依据项目核心设计准则 ADR-002，Fablr 全面采用现代黑曜石工业风 UI 组件库，**严禁在代码中直接或间接 import antd 组件**。CI 门禁将通过 `scripts/check-antd.mjs` 进行全量源文件扫描。
-
-### 2.2 架构约束：零循环依赖 (No Circular Dependencies)
-通过 `scripts/check-circular-deps.mjs` 递归解析 ESM import 语法树并构建有向图，采用三色标记算法实时检测任何可能导致内存泄漏或打包顺序异常的循环依赖环。
-
-### 2.3 视觉约束：统一 Design Tokens
-所有颜色与字体必须遵循项目 Design Tokens 规范，禁止随意硬编码 6 位 hex 颜色或使用非规范 Tailwind 色板。
-
----
-
-## 3. 单元测试与覆盖率指标
+## 前端检查
 
 ```bash
-# 运行全部 166 个测试套件 (包含 2,500+ 个用例)
+npm run type-check
+npm run lint
 npm run test:run
+npm run verify:all
+npm run build
+```
 
-# 查看覆盖率报告
+这些命令在根目录 `package.json` 中定义。`verify:all` 依次执行 Ant Design 引用、命名、循环依赖和设计 token 检查。各脚本的实现位于 `scripts/`。
+
+若需覆盖率报告，可运行：
+
+```bash
 npm run test:ci
 ```
 
-- 核心业务逻辑（`src/core` 中的 `AtomicProjectFileDriver`、`UpdaterService`、`drama-agents`）测试覆盖率达 **90%+**；
-- 状态机（`updater-store`、`editor-store`）均具备完备的边界条件与异步并发测试用例。
+## Rust 检查
+
+```bash
+cargo check --manifest-path src-tauri/Cargo.toml --locked
+```
+
+GitHub Actions 中还包含针对特定集成测试的任务。它们不会由上面的 TypeScript 命令替代。可以查看 `.github/workflows/main.yml`，确认测试目标、系统依赖和触发条件。
+
+## 历史代码约定
+
+- 命名检查实现位于 `scripts/check-naming.mjs`。
+- Ant Design 检查实现位于 `scripts/check-antd.mjs`。
+- 循环依赖检查实现位于 `scripts/check-circular-deps.mjs`。
+- 设计 token 检查实现位于 `scripts/check-color-tokens.cjs`。
+
+这些脚本反映 Fablr 代码库当时采用的检查方式。新增或修改代码时，请结合相关目录的现有实现判断适用性。

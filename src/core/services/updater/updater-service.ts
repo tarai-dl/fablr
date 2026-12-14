@@ -3,7 +3,7 @@
  *
  * 核心优化特性：
  * 1. 国内 GitHub API 自动镜像加速与备用源轮询降级；
- * 2. 智能识别宿主操作系统 (macOS / Windows / Linux)，精准匹配专属架构安装包资产；
+ * 2. 按宿主系统匹配安装包，macOS 架构有歧义时转到发行页选择；
  * 3. 语义化版本 SemVer 深度比对。
  */
 
@@ -67,9 +67,21 @@ export function findMatchingAsset(
   if (!assets || assets.length === 0) return undefined;
 
   if (platform === 'macos') {
+    const macOSAssets = assets.filter(
+      a => a.name.endsWith('.dmg') || a.name.endsWith('.app.tar.gz') ||
+        (/macos/i.test(a.name) && a.name.endsWith('.zip'))
+    );
+    const hasArm64 = macOSAssets.some(a => /aarch64|arm64/i.test(a.name));
+    const hasX64 = macOSAssets.some(a => /x86_64|x64|amd64/i.test(a.name));
+
+    // WebView user agents do not reliably expose Apple Silicon vs Intel.
+    // When both builds are present, let the user choose on the release page.
+    if (hasArm64 && hasX64) return undefined;
+
     return (
-      assets.find(a => a.name.endsWith('.dmg')) ||
-      assets.find(a => a.name.endsWith('.app.tar.gz'))
+      macOSAssets.find(a => a.name.endsWith('.dmg')) ||
+      macOSAssets.find(a => a.name.endsWith('.app.tar.gz')) ||
+      macOSAssets.find(a => a.name.endsWith('.zip'))
     );
   }
   if (platform === 'windows') {
@@ -87,7 +99,7 @@ export function findMatchingAsset(
 
 export class UpdaterService {
   private static instance: UpdaterService;
-  private readonly defaultRepo = 'agions/fablr';
+  private readonly defaultRepo = 'tarai-dl/fablr';
 
   private constructor() {}
 
@@ -147,7 +159,8 @@ export class UpdaterService {
         if (compareSemVer(latestVersion, currentVersion) > 0) {
           const rawAssets: ReleaseAsset[] = (release.assets || []).map(a => {
             let platform: 'macos' | 'windows' | 'linux' | 'unknown' = 'unknown';
-            if (a.name.endsWith('.dmg') || a.name.endsWith('.app.tar.gz')) platform = 'macos';
+            if (a.name.endsWith('.dmg') || a.name.endsWith('.app.tar.gz') ||
+              (/macos/i.test(a.name) && a.name.endsWith('.zip'))) platform = 'macos';
             else if (a.name.endsWith('.exe') || a.name.endsWith('.msi')) platform = 'windows';
             else if (a.name.endsWith('.AppImage') || a.name.endsWith('.deb')) platform = 'linux';
 

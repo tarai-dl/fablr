@@ -3,19 +3,18 @@ import { defineConfig } from 'vitepress';
 export default defineConfig({
   base: '/fablr/',
   title: 'Fablr (剧工)',
-  description: '开源桌面级 AI 影视/短剧解说创作工坊 · Tauri 2 + Rust + React 18 · 本地优先 · 全链路自动化',
+  description: 'Fablr（剧工）历史项目文档。当前后续项目 soli-lume（剧枢）的源码、发布版和文档请访问官方仓库。',
   lang: 'zh-CN',
   cleanUrls: true,
   lastUpdated: true,
-  ignoreDeadLinks: true,
 
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     ['meta', { name: 'theme-color', content: '#08080C' }],
     ['meta', { name: 'og:type', content: 'website' }],
     ['meta', { name: 'og:site_name', content: 'Fablr (剧工) 文档中心' }],
-    ['meta', { name: 'description', content: '开源桌面级 AI 影视/短剧解说创作工坊。长视频拆条 + 多 Agent 剧本研磨 + 5 轨剪辑合成 + 5 级消重矩阵与剪映草稿导出，100% 本地优先处理。' }],
-    ['meta', { name: 'keywords', content: 'AI, 短剧解说, 视频创作, Tauri 2, Rust, React 18, FFmpeg, Whisper, 剪映草稿, 消重矩阵' }],
+    ['meta', { name: 'description', content: 'Fablr（剧工）历史项目文档与源码说明。查看后续项目 soli-lume（剧枢）的最新版本和使用资料。' }],
+    ['meta', { name: 'keywords', content: 'Fablr, 剧工, soli-lume, 剧枢, 历史项目, Tauri, Rust, React' }],
   ],
 
   themeConfig: {
@@ -23,45 +22,42 @@ export default defineConfig({
     siteTitle: 'Fablr (剧工)',
 
     nav: [
-      { text: '新手入门', link: '/getting-started/01-introduction' },
-      { text: '核心工坊 SOP', link: '/workshops/01-asset-hub' },
-      { text: '架构与设计原理', link: '/architecture/01-system-overview' },
-      { text: '开发者指南', link: '/developer/01-development-guide' },
-      { text: '配置与参考', link: '/reference/01-keyboard-shortcuts' },
-      { text: '更新日志', link: '/CHANGELOG' },
-      { text: 'GitHub', link: 'https://github.com/Agions/fablr' },
+      { text: '项目迁移', link: '/migration' },
+      { text: '历史文档', link: '/getting-started/01-introduction' },
+      { text: '开发者资料', link: '/developer/01-development-guide' },
+      { text: '当前项目', link: 'https://github.com/Agions/soli-lume' },
     ],
 
     sidebar: {
       '/getting-started/': [
         {
-          text: '1. 新手起步',
+          text: 'Fablr 历史使用资料',
           items: [
-            { text: '产品定位与核心价值', link: '/getting-started/01-introduction' },
-            { text: '安装指南 (多平台)', link: '/getting-started/02-installation' },
-            { text: '5 分钟快速上手实战', link: '/getting-started/03-quick-start' },
+            { text: '项目介绍（历史版）', link: '/getting-started/01-introduction' },
+            { text: '安装资料（历史版）', link: '/getting-started/02-installation' },
+            { text: '快速上手（历史版）', link: '/getting-started/03-quick-start' },
           ],
         },
       ],
       '/workshops/': [
         {
-          text: '2. 核心工坊实战 SOP',
+          text: '历史功能说明',
           items: [
-            { text: '素材拆条工坊 (Asset Hub)', link: '/workshops/01-asset-hub' },
-            { text: '剧本研磨工坊 (Script Studio)', link: '/workshops/02-script-studio' },
-            { text: '5 轨剪辑工作台 (Workspace)', link: '/workshops/03-workspace' },
-            { text: '消重发布工坊 (Export Hub)', link: '/workshops/04-export-dedup' },
+            { text: '素材整理（旧版）', link: '/workshops/01-asset-hub' },
+            { text: '剧本编辑（旧版）', link: '/workshops/02-script-studio' },
+            { text: '工作台（旧版）', link: '/workshops/03-workspace' },
+            { text: '导出与剪映草稿（旧版）', link: '/workshops/04-export-dedup' },
           ],
         },
       ],
       '/architecture/': [
         {
-          text: '3. 架构与设计原理',
+          text: '历史架构记录',
           items: [
-            { text: '系统整体架构与分层', link: '/architecture/01-system-overview' },
-            { text: '原子化防竞态持久化驱动', link: '/architecture/02-atomic-file-driver' },
-            { text: '多 Agent 协同编排与状态机', link: '/architecture/03-multi-agent-system' },
-            { text: 'Rust 原生引擎与 DDD 领域设计', link: '/architecture/04-rust-native-backend' },
+            { text: '系统模块概览', link: '/architecture/01-system-overview' },
+            { text: '项目写入队列与缓存', link: '/architecture/02-atomic-file-driver' },
+            { text: 'AI 工作流记录', link: '/architecture/03-multi-agent-system' },
+            { text: 'Rust 后端模块', link: '/architecture/04-rust-native-backend' },
           ],
         },
       ],
@@ -77,26 +73,26 @@ export default defineConfig({
       ],
       '/reference/': [
         {
-          text: '5. 配置与参考资料',
+          text: '历史参考资料',
           items: [
-            { text: '桌面端全功能快捷键清单', link: '/reference/01-keyboard-shortcuts' },
-            { text: '全局配置与加速镜像', link: '/reference/02-configuration' },
-            { text: '常见问题与排错手册 (FAQ)', link: '/reference/03-faq' },
+            { text: '键盘快捷键', link: '/reference/01-keyboard-shortcuts' },
+            { text: '配置与运行依赖', link: '/reference/02-configuration' },
+            { text: '常见问题', link: '/reference/03-faq' },
           ],
         },
       ],
     },
 
     editLink: {
-      pattern: 'https://github.com/Agions/fablr/edit/main/docs/:path',
-      text: '在 GitHub 上编辑此页',
+      pattern: 'https://github.com/tarai-dl/fablr/edit/main/docs/:path',
+      text: '查看本页历史源码',
     },
 
-    socialLinks: [{ icon: 'github', link: 'https://github.com/Agions/fablr' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/Agions/soli-lume' }],
 
     footer: {
-      message: '基于 MIT 协议开源 · 剧工 (Fablr) 架构工坊',
-      copyright: 'Copyright © 2026 Agions · 由 VitePress 驱动',
+      message: 'Fablr 历史文档 · 本仓库采用 MIT License',
+      copyright: '当前项目与支持信息请查看 soli-lume（剧枢）',
     },
 
     search: {

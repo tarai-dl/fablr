@@ -2,83 +2,43 @@
 layout: home
 
 hero:
-  name: Fablr (剧工)
-  text: 开源桌面级 AI 影视/短剧解说创作工坊
-  tagline: Tauri 2 + Rust + React 18 · 本地优先 · 100% 隐私安全 · 全链路工业级自动化
+  name: Fablr（剧工）
+  text: 历史项目与文档档案
+  tagline: Fablr 的后续项目在 soli-lume（剧枢）继续发布。这里保留旧版源码说明与开发记录。
   image:
     src: /favicon.svg
-    alt: Fablr
+    alt: Fablr 图标
   actions:
     - theme: brand
-      text: 快速开始 (5分钟实战)
-      link: /getting-started/03-quick-start
+      text: 查看后续项目
+      link: https://github.com/Agions/soli-lume
     - theme: alt
-      text: 4 大核心工坊 SOP
-      link: /workshops/01-asset-hub
+      text: 下载当前版本
+      link: https://github.com/Agions/soli-lume/releases
     - theme: alt
-      text: 架构与技术原理
-      link: /architecture/01-system-overview
+      text: 迁移说明
+      link: /migration
 
 features:
-  - title: 🎬 智能素材拆条 (Asset Hub)
-    details: 本地 Whisper 极速语音转写，自动探测视觉镜头边界、情感爆点与台词情感色彩，秒级切片归类。
-  - title: 🤖 多 Agent 剧本研磨 (Script Studio)
-    details: 4 段式工业级剧本骨架（黄金3秒Hook/主线递进/高潮反转/互动结尾），流式多 Agent 研磨与 TTS 时长毫秒级预估。
-  - title: 🎛️ 5 轨视听剪辑工作台 (Workspace)
-    details: Canvas + RAF 硬件加速虚拟化时间轴，支持以文剪片、波形可视化与 V1/V2/A1/A2/A3 专业五轨混流。
-  - title: 🛡️ 5 级消重矩阵与剪映草稿导出 (Export Hub)
-    details: 镜像翻转、微调变速、动态噪点、画中画光影与智能抽帧，逆向直接导出原生剪映草稿工程 (draft_content.json)。
-  - title: ⚡ 极致性能与轻量体验
-    details: Tauri 2 架构驱动，安装包仅约 15MB，运行时内存仅 ~60MB，冷启动 < 400ms，性能比传统 Electron 提升 400%。
-  - title: 🔒 100% 本地优先与隐私合规
-    details: 视频、字幕、音频文件与项目数据均持久化在本地 SQLite 与磁盘，无需云端中转，零数据泄露风险。
+  - title: 当前项目
+    details: 查看 soli-lume（剧枢）的源代码、发布版与使用文档。
+    link: https://github.com/Agions/soli-lume
+  - title: Fablr 历史资料
+    details: 浏览旧版安装、使用与技术文档。内容以历史参考为主，可能与当前系统和版本不符。
+    link: /getting-started/01-introduction
+  - title: 开源许可
+    details: 本仓库按 MIT License 发布。可在仓库中查看许可全文。
+    link: https://github.com/tarai-dl/fablr/blob/main/LICENSE
 ---
 
-## 🏗️ 工业级系统全景图
+## 项目沿革
 
-```mermaid
-graph TD
-    classDef client fill:#18192a,stroke:#8b5cf6,stroke-width:2px,color:#fff;
-    classDef core fill:#111220,stroke:#06b6d4,stroke-width:2px,color:#fff;
-    classDef native fill:#0e0f1a,stroke:#10b981,stroke-width:2px,color:#fff;
+Fablr（剧工）曾是一款面向影视解说与短剧视频制作的桌面应用。项目原公告说明，Fablr 与 Splicr 的后续工作合并至 Dramaxis。原先的 Dramaxis 仓库地址现在会跳转至 [soli-lume（剧枢）](https://github.com/Agions/soli-lume)。
 
-    subgraph 前端与工坊工作流 [React 18 + Zustand + CSS Modules]
-        AH[1. 素材拆条工坊 Asset Hub]:::client --> SS[2. 剧本研磨工坊 Script Studio]:::client
-        SS --> WS[3. 5轨剪辑工作台 Workspace]:::client
-        WS --> EH[4. 消重发布工坊 Export Hub]:::client
-    end
+当前代码、安装包、支持情况和新文档请查看 [后续项目仓库](https://github.com/Agions/soli-lume)。Fablr 与 soli-lume 是不同的代码仓库，本网站不承诺旧版项目文件可直接导入新版本。
 
-    subgraph 核心服务与驱动 [src/core & src/shared]
-        AFD[AtomicProjectFileDriver 原子防竞态持久化]:::core
-        MAP[Multi-Agent Drama Pipeline]:::core
-        US[UpdaterService 智能版本检测]:::core
-    end
+## 历史文档说明
 
-    subgraph 宿主与原生引擎 [Tauri 2 + Rust + 本地 AI]
-        RUST[Tauri IPC / SQLite / 资源池治理]:::native
-        FFMPEG[FFmpeg 硬件编解码 & 音画混流]:::native
-        WHISPER[faster-whisper 本地语音识别]:::native
-        DRAFT[剪映草稿逆向引擎 CapCut Draft Engine]:::native
-    end
+本网站保留 Fablr 旧版的安装步骤、功能说明和开发资料。旧文档不代表当前发行版的功能、兼容性或安全维护状态。部分功能需要单独配置 Python、faster-whisper、FFmpeg 或 AI 服务凭据，具体情况以对应版本的代码为准。
 
-    AH -.-> AFD
-    SS -.-> MAP
-    WS -.-> RUST
-    EH -.-> DRAFT
-    AFD --> RUST
-    MAP --> RUST
-    RUST --> FFMPEG
-    RUST --> WHISPER
-```
-
-## 📊 技术栈选型矩阵
-
-| 层级 | 核心技术 | 架构定位与选型考量 |
-| :--- | :--- | :--- |
-| **桌面运行时** | **Tauri 2 + Rust** | 原生轻量化容器，安装包仅 ~15MB，内存占用极低，跨 macOS/Windows/Linux 统一。 |
-| **前端应用** | **React 18 + Vite** | 组件化高度解耦，Zustand 状态机，CSS Modules 黑曜石工业风。 |
-| **工程架构** | **模块化分层 (Modular Clean Architecture)** | `src/types` (全域类型契约) + `src/shared` (共享工具) + `src/core` (领域核心服务) + `src/components` (组件)。 |
-| **音视频与 AI** | **FFmpeg + faster-whisper** | 本地硬件加速编解码、ASR 离线转写，多 Agent 大模型流式剧本研磨。 |
-| **草稿与分发** | **CapCut Draft Reverse** | 逆向直接生成剪映全轨工程与 5 级消重参数，1 秒无损导入二次精剪。 |
-
-[🚀 立即开始 5 分钟极速实战 →](/getting-started/03-quick-start)
+查看[迁移说明](/migration)前往当前项目，或浏览左侧导航中的 Fablr 历史资料。

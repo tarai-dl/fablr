@@ -25,7 +25,7 @@ export const ScriptStudioHeader: React.FC<ScriptStudioHeaderProps> = ({
     <div className={styles.topBarRow}>
       <div className={styles.titleGroup}>
         <span className="font-bold text-sm text-white">
-          剧工 Fablr · {projectTitle || 'AI 剧本研磨工坊'}
+          剧工 Fablr · {projectTitle || '剧本示例工坊'}
         </span>
         {totalDuration > 0 && (
           <span className={styles.genreBadge}>
@@ -53,11 +53,11 @@ export const ScriptStudioHeader: React.FC<ScriptStudioHeaderProps> = ({
       <div className={styles.topRightBtns}>
         <button
           className={styles.outlineBtn}
-          onClick={() => notify.success('剧本草稿已导出为 TXT 格式！')}
+          onClick={() => notify.info('TXT 导出尚未接入。')}
           disabled={!hasBlocks}
         >
           <Download size={13} />
-          <span>导出剧本</span>
+          <span>导出（未接入）</span>
         </button>
         <button
           className={styles.primaryStudioBtn}

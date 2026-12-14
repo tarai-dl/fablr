@@ -100,7 +100,7 @@ jobs:
           4. Click "Open Anyway" next to Fablr
           5. Launch Fablr again
 
-          For more help: https://github.com/Agions/fablr/releases
+          For more help: https://github.com/${{ github.repository }}/releases
           RUNEOF
 
       - name: Build Tauri app

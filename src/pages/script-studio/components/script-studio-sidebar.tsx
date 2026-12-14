@@ -22,9 +22,9 @@ export const ScriptStudioSidebar: React.FC<ScriptStudioSidebarProps> = ({
 }) => {
   return (
     <aside className={styles.rightColumn}>
-      {/* 多智能体状态 */}
+      {/* 示例流程状态 */}
       <div className={styles.panelHeader}>
-        <span className={styles.panelTitle}>多智能体协作状态</span>
+        <span className={styles.panelTitle}>本地示例生成步骤</span>
       </div>
       <div className={styles.agentList}>
         <div className={styles.agentCard}>
@@ -33,11 +33,11 @@ export const ScriptStudioSidebar: React.FC<ScriptStudioSidebarProps> = ({
               <div className={`${styles.agentIconCircle} bg-purple-500/20 text-purple-400`}>
                 <Bot size={13} />
               </div>
-              <span className={styles.agentName}>解说编剧 Agent</span>
+              <span className={styles.agentName}>角色与剧情节拍</span>
             </div>
-            <span className={styles.agentReadyTag}>● 已就绪</span>
+            <span className={styles.agentReadyTag}>● 本地预设</span>
           </div>
-          <p className={styles.agentDesc}>整体叙事节奏与口语化台词转写</p>
+          <p className={styles.agentDesc}>按代码预设创建角色和剧情节拍</p>
         </div>
         <div className={styles.agentCard}>
           <div className={styles.agentCardHeader}>
@@ -45,11 +45,11 @@ export const ScriptStudioSidebar: React.FC<ScriptStudioSidebarProps> = ({
               <div className={`${styles.agentIconCircle} bg-amber-500/20 text-amber-400`}>
                 <Sparkles size={13} />
               </div>
-              <span className={styles.agentName}>黄金 Hook Agent</span>
+              <span className={styles.agentName}>开场文案</span>
             </div>
-            <span className={styles.agentReadyTag}>● 待命</span>
+            <span className={styles.agentReadyTag}>● 本地预设</span>
           </div>
-          <p className={styles.agentDesc}>前3秒悬念倒叙设计，提升完播率</p>
+          <p className={styles.agentDesc}>按类型返回预设开场文案</p>
         </div>
         <div className={styles.agentCard}>
           <div className={styles.agentCardHeader}>
@@ -57,11 +57,11 @@ export const ScriptStudioSidebar: React.FC<ScriptStudioSidebarProps> = ({
               <div className={`${styles.agentIconCircle} bg-emerald-500/20 text-emerald-400`}>
                 <Activity size={13} />
               </div>
-              <span className={styles.agentName}>情绪节奏 Agent</span>
+              <span className={styles.agentName}>文本时长估算</span>
             </div>
-            <span className={styles.agentReadyTag}>● 待命</span>
+            <span className={styles.agentReadyTag}>● 本地预设</span>
           </div>
-          <p className={styles.agentDesc}>剧情起承转合与高潮背景音对齐</p>
+          <p className={styles.agentDesc}>根据文本长度估算，不连接 TTS</p>
         </div>
       </div>
 
@@ -85,7 +85,7 @@ export const ScriptStudioSidebar: React.FC<ScriptStudioSidebarProps> = ({
               </div>
             ))}
             <div className="flex justify-between items-center mt-1 pt-2 border-t border-white/5">
-              <span className="text-[10px] text-text-tertiary">总预估时长</span>
+              <span className="text-[10px] text-text-tertiary">文本时长估算</span>
               <span className="text-[10px] font-bold text-white">{formatDuration(totalDuration)}</span>
             </div>
           </div>
@@ -123,7 +123,7 @@ export const ScriptStudioSidebar: React.FC<ScriptStudioSidebarProps> = ({
           style={{ width: '100%', justifyContent: 'center' }}
         >
           <RefreshCw size={13} />
-          <span>{isGenerating ? '生成中...' : '重新生成骨架'}</span>
+          <span>{isGenerating ? '生成中...' : '重新生成示例'}</span>
         </button>
       </div>
     </aside>

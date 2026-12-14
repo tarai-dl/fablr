@@ -104,7 +104,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          DESC=$(gh repo view Agions/fablr --json description -q '.description // ""')
+          DESC=$(gh repo view "$GITHUB_REPOSITORY" --json description -q '.description // ""')
           if [ -z "$DESC" ] || [ "$DESC" = "null" ]; then
             echo "❌ 仓库描述为空"
             exit 1

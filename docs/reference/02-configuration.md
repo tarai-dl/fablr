@@ -1,35 +1,47 @@
-# 全局配置与加速镜像
+> **历史资料** 本页记录 Fablr 旧版。当前版本、发布包与支持信息请查看 [soli-lume（剧枢）](https://github.com/Agions/soli-lume)。
 
-在客户端左侧底部点击 **「设置中心」**，可对系统全域参数进行深度自定义。
+# 配置与运行依赖
 
----
+本页描述 Fablr 源码中能确认的配置方式。旧版界面和配置项会因版本而异，请以当前运行版本中的设置页及系统诊断结果为准。
 
-## 1. 客户端更新与国内镜像代理
+## 媒体工具路径
 
-Fablr 内置跨平台自动更新服务 (`UpdaterService`)，为了保证国内网络环境下的流畅下载，提供了镜像代理加速通道：
+视频功能会调用外部 FFmpeg 和 FFprobe。程序按环境变量、PATH 以及部分常见目录寻找可执行文件。可使用以下环境变量明确指定路径。
 
-| 配置项 | 默认值 | 作用说明 |
-| :--- | :--- | :--- |
-| **自动检查更新** | 开启 (`每天一次`) | 可配置为 `每次启动时`、`每天一次` 或 `从不` |
-| **加速镜像代理** | `https://ghproxy.net` | 当直连 GitHub Releases 超时时，自动无缝切换至国内镜像通道下载安装包 |
-| **忽略特定版本** | 无 | 在升级弹窗中点击「跳过此版本」后，系统将持久化忽略该 Tag 的提示 |
+| 环境变量 | 用途 |
+| --- | --- |
+| FABLR_FFMPEG_PATH | 指向 FFmpeg 可执行文件 |
+| FABLR_FFPROBE_PATH | 指向 FFprobe 可执行文件 |
+| FABLR_PYTHON_PATH | 指向用于语音转写的 Python 可执行文件 |
 
----
+请填写当前操作系统上真实存在且有执行权限的文件路径。若只设置 FFmpeg 路径，程序也会尝试在同一目录查找 FFprobe。修改环境变量后需重新启动 Fablr，才能让新进程读取更新后的值。
 
-## 2. 音视频与硬件加速配置
+## 语音转写
 
-| 配置项 | 选项 | 推荐与适用场景 |
-| :--- | :--- | :--- |
-| **视频解码引擎** | `Auto` / `VideoToolbox` / `NVENC` / `VAAPI` | macOS 推荐 `VideoToolbox`，N卡用户推荐 `NVENC`，享受 4K 零掉帧回放 |
-| **Whisper ASR 加速** | `CPU (多线程)` / `GPU (CUDA/Metal)` | 配备独显或 Apple Silicon 设备推荐开启 GPU 加速 |
-| **临时缓存目录** | `系统默认 AppData` | 可自定义指向高速 NVMe SSD 盘，避免系统盘空间紧张 |
+字幕转写使用 Python 调用 faster-whisper。请确保 faster-whisper 安装在 FABLR_PYTHON_PATH 指向的 Python 环境中，或安装在程序找到的默认 Python 环境中。可在命令行使用该 Python 执行 **python -c "import faster_whisper"** 检查模块是否可导入。
 
----
+转写所选模型可能需要首次下载。若模型下载失败，检查网络、磁盘空间和模型缓存目录权限。Fablr 不保证随安装包附带模型，也不保证所有设备都有 GPU 加速。
 
-## 3. 剪映草稿目录智能寻址
+## AI 服务配置
 
-Fablr 默认会自动探测本机剪映 Desktop 的草稿存储路径：
-- **macOS 默认路径**：`~/Movies/JianyingPro/User Data/Projects/com.lveditor.draft/`
-- **Windows 默认路径**：`C:\Users\<用户名>\AppData\Local\JianyingPro\User Data\Projects\com.lveditor.draft\`
+AI 文本生成功能需要在应用中为所选服务商配置 API 凭据和相应模型设置。密钥由应用的 Tauri Store 插件保存至 api_keys.json。将应用配置目录视为敏感数据，不要把该文件提交到代码仓库或发送给他人。复制项目备份前请单独检查并排除凭据文件。
 
-若您在剪映设置中修改了草稿保存位置，可在 Fablr 设置面板中直接选择自定义草稿根目录。
+AI 服务请求需要网络访问。实际数据处理方式取决于所使用的服务商和用户提交内容。若需要离线工作，请不要假设远程 AI 生成功能可用。
+
+## 项目文件和备份
+
+Tauri 应用数据目录中包含 fablr.db。项目文件通常保存在该目录下的 fablr 子目录，自动保存文件以项目 ID 加 .autosave.json 命名。应用启动时会打印 App 数据目录。如果 logs 子目录存在，也会在启动日志中记录其路径。出于兼容历史项目的需要，读取逻辑还会检查应用配置目录中的旧位置。
+
+请按以下步骤备份数据。
+
+1. 关闭 Fablr，避免复制时数据库或项目仍在写入。
+2. 复制应用数据目录中的 fablr.db、fablr 项目目录及必要的旧版项目 JSON。
+3. 单独备份媒体源文件和导出文件，因为项目文件记录的路径不会自动打包这些媒体。
+4. 不要将包含 api_keys.json 的配置目录作为公开备份分享。
+5. 迁移前先在副本上测试恢复，并保留未修改的原始备份。
+
+具体应用数据目录位置由系统和 Tauri 运行环境决定。若不确定位置，可在系统用户数据目录中搜索 fablr.db，或查看启动日志中打印的 App 数据目录。
+
+## 发布包与版本
+
+截至 2026 年 12 月 14 日，Fablr [历史发布页](https://github.com/tarai-dl/fablr/releases/latest) 显示的最新发行版为 v2.2.0，发布于 2026 年 6 月 22 日。安装附件请在该页面核对。源码中的包版本号不能证明相同版本已经发布，也不能表示该版本仍受支持。旧版资料曾提及 [ghproxy.net](https://ghproxy.net)，但当前源码不能证实它是官方镜像或更新通道。后续项目 soli-lume 有单独的[仓库](https://github.com/Agions/soli-lume)、发布包和配置说明。

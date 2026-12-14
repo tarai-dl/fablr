@@ -1,13 +1,15 @@
-# Rust 原生引擎与分层架构设计 (Rust Native Backend Architecture)
+# Rust 后端模块（历史记录）
+
+> **历史资料** 本页描述 Fablr 旧版源码中的 Rust 模块。当前项目请查看 [soli-lume（剧枢）](https://github.com/Agions/soli-lume)。
 
 ## 1. Rust 架构定位与职责
 
-在 Fablr 桌面体系中，Rust 充当系统的**高性能算力核心与原生系统网关**，负责所有 CPU/GPU 密集型任务与底层文件 I/O：
+在 Fablr 中，Rust 通过 Tauri 命令向前端提供媒体处理、项目数据和系统能力接口。具体任务由不同模块和外部工具完成：
 
-- **FFmpeg 原生编解码与流媒体处理**：无进程启动开销，提供极速视频帧提取与混音；
-- **faster-whisper 本地 ASR 推理**：纯本地脱机语音识别；
-- **SQLite 嵌入式持久化**：事务级别管理数万条切片与项目元数据；
-- **高韧性资源池治理 (ResourceLimiter)**：限制并发解码线程，防止系统内存溢出。
+- **媒体处理**：Rust 模块会启动 FFmpeg / FFprobe 等外部程序；
+- **语音转写**：通过 Python 环境调用 faster-whisper，模型和依赖需按运行环境配置；
+- **项目元数据**：SQLite 用于部分项目和任务数据，项目 JSON 也保存在应用数据目录；
+- **并发资源管理**：部分媒体任务通过 ResourceLimiter 控制并发。
 
 ---
 
@@ -35,18 +37,6 @@ src-tauri/
 
 ---
 
-## 3. 高韧性保障体系 (Resilience Architecture)
+## 3. 错误处理与崩溃记录
 
-为防止音视频处理过程中的原生崩溃导致应用退出，Rust 后端构建了完整的防崩溃与自愈体系：
-
-```mermaid
-graph TD
-    A[外部 I/O 与并发请求] --> B[ResourceLimiter 信号量并发治理]
-    B --> C[Tokio 异步任务运行时]
-    C --> D[Panic Hook 拦截与上下文隔离]
-    D --> |正常执行| E[安全返回 IPC JSON DTO]
-    D --> |捕获异常| F[写入崩溃转储 crash_recovery 并返回优雅错误码]
-```
-
-- **Panic 拦截与防崩**：所有进入 Tauri Command 的闭包均受 `catch_unwind` 保护，单个切片解码失败不会拖垮主应用；
-- **Crash Recovery 机制**：自动将崩溃前的未提交状态序列化至应用数据目录，重启时提示一键恢复。
+仓库包含媒体资源限流和崩溃报告读取、清理等模块。它们提供错误管理能力，不代表每种崩溃都能被拦截或自动恢复，也不保证未保存的数据可以找回。

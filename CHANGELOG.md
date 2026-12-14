@@ -610,4 +610,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 旧版本
 
-- 查看 [GitHub Releases](https://github.com/agions/fablr/releases)
+- 查看 [GitHub Releases](https://github.com/tarai-dl/fablr/releases)

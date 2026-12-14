@@ -1,15 +1,13 @@
 /**
- * 剧工 (Fablr) — 智能素材拆条工坊 (Asset Hub)
- * 纯中文专业 Dark Studio 4:3 / 16:9 高清切片与 ASR 属性面板
- * 真实数据驱动：支持按 projectId 联动加载项目素材与跨工坊无缝跳转
+ * 剧工 (Fablr) — 素材列表演示页面
+ * 演示界面：上传仅记录文件名，不读取媒体内容
+ * 当前素材条目为组件内存示例，未接入媒体处理或素材传递
  */
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Search,
   UploadCloud,
-  Play,
-  Pause,
   Sparkles,
   Scissors,
   Folder,
@@ -40,7 +38,6 @@ export const AssetHubPage: React.FC = () => {
   const [selectedFolder, setSelectedFolder] = useState('scenes');
   const [clips, setClips] = useState<MediaClipItem[]>([]);
   const [activeClipId, setActiveClipId] = useState<string | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [projectTitle, setProjectTitle] = useState<string>('');
 
@@ -57,22 +54,22 @@ export const AssetHubPage: React.FC = () => {
             const initialClips: MediaClipItem[] = [
               {
                 id: `clip_${projectId}_1`,
-                title: `${project.name || '导入素材'} · 智能拆解主镜头`,
+                title: `${project.name || '导入素材'} · 示例素材 1`,
                 duration: '01:30',
                 resolution: '4K/60fps',
-                tags: ['原片主镜头', '智能拆条'],
-                transcript: project.description || '（已完成音轨采样与镜头切点提取，可点击右侧送入剧本工坊启动多 Agent 精修）',
+                tags: ['示例素材', '演示数据'],
+                transcript: '演示文本：未连接媒体分析或剧本生成服务。',
                 confidence: 99,
                 density: 92,
                 bgGradient: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)',
               },
               {
                 id: `clip_${projectId}_2`,
-                title: `${project.name || '导入素材'} · 关键反转镜头`,
+                title: `${project.name || '导入素材'} · 示例素材 2`,
                 duration: '00:45',
                 resolution: '4K/60fps',
-                tags: ['高潮冲突', '特写分镜'],
-                transcript: '“这是整部作品剧情冲突的核心转折点，适合提取为黄金 3 秒 Hook。”',
+                tags: ['示例标签'],
+                transcript: '“演示文本：此内容不是视频转写。”',
                 confidence: 96,
                 density: 88,
                 bgGradient: 'linear-gradient(135deg, #2e1065 0%, #581c87 100%)',
@@ -99,8 +96,8 @@ export const AssetHubPage: React.FC = () => {
       title: file.name.replace(/\.[^/.]+$/, ''),
       duration: '00:30',
       resolution: '4K/60fps',
-      tags: ['原片切片', '智能拆条'],
-      transcript: '（已完成音轨采样，点击右侧送入剧本工坊启动多 Agent 精修）',
+      tags: ['示例素材', '演示数据'],
+      transcript: '（演示文本：此文件尚未转写。）',
       confidence: 98,
       density: 85,
       bgGradient: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)',
@@ -108,23 +105,24 @@ export const AssetHubPage: React.FC = () => {
 
     setClips(prev => [...newClips, ...prev]);
     setActiveClipId(newClips[0].id);
-    notify.success(`成功导入 ${newClips.length} 个视频素材并完成智能切片！`);
+    notify.info('演示模式：文件名已加入当前页面列表，视频内容未读取、分析或保存。');
   };
 
   const handleAddToTimeline = () => {
     if (!activeClip) return;
-    notify.success(`已将片段「${activeClip.title}」添加到 5 轨剪辑时间轴！`);
+    notify.info('时间轴联动尚未接入，没有添加素材。');
   };
 
   const handleSendToScriptStudio = () => {
     if (!activeClip) return;
-    notify.success(`已将片段「${activeClip.title}」送入多 Agent 剧本工坊！`);
+    notify.info('将打开剧本工坊。当前素材不会随页面跳转传递。');
     navigate(projectId ? `/script-studio/${projectId}` : '/script-studio');
   };
 
   const filteredClips = clips.filter(c =>
     !searchQuery || c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.transcript.includes(searchQuery)
+    c.transcript.includes(searchQuery) ||
+    c.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
   return (
@@ -133,17 +131,17 @@ export const AssetHubPage: React.FC = () => {
       <div className="flex items-center justify-between bg-[#111220] border border-white/8 rounded-xl px-4 py-2.5 flex-wrap gap-2">
         <div className="flex items-center gap-2">
           <span className="font-bold text-sm text-white">
-            {projectTitle ? `剧工 Fablr · ${projectTitle}` : '剧工 Fablr · 智能素材拆条工坊'}
+            {projectTitle ? `剧工 Fablr · ${projectTitle}` : '剧工 Fablr · 素材列表演示'}
           </span>
           <span className="text-[10px] text-cyan-400 bg-cyan-950/60 border border-cyan-800/40 px-2 py-0.5 rounded-full font-semibold">
-            AI 镜头与台词拆条
+            演示列表｜未接入媒体分析
           </span>
         </div>
 
-        {/* 顶部跨工坊流转步骤条 */}
+        {/* 页面导航步骤条 */}
         <div className="flex items-center gap-1 bg-[#18192a] p-1 rounded-lg border border-white/5">
           <button className="px-2.5 py-1 text-xs font-semibold text-purple-300 bg-purple-950/60 rounded border border-purple-800/40">
-            1. 素材拆条 (当前)
+            1. 素材演示 (当前)
           </button>
           <button
             className="px-2.5 py-1 text-xs text-text-tertiary hover:text-white rounded hover:bg-white/5 transition-colors cursor-pointer"
@@ -171,14 +169,14 @@ export const AssetHubPage: React.FC = () => {
             onClick={() => navigate(projectId ? `/script-studio/${projectId}` : '/script-studio')}
           >
             <Sparkles size={13} className="text-purple-400" />
-            <span>前往剧本工坊</span>
+            <span>打开剧本示例</span>
           </button>
           <button
             className="text-xs bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow-lg shadow-purple-600/30 transition-all cursor-pointer"
             onClick={() => navigate(projectId ? `/workspace/${projectId}` : '/workspace')}
           >
             <Scissors size={13} />
-            <span>去剪辑合成 →</span>
+            <span>打开剪辑工作区 →</span>
           </button>
         </div>
       </div>
@@ -241,7 +239,7 @@ export const AssetHubPage: React.FC = () => {
               ) : (
                 <Folder size={14} className="text-text-tertiary" />
               )}
-              <span>场景切片 ({clips.length})</span>
+              <span>素材示例 ({clips.length})</span>
             </div>
 
             <div
@@ -265,7 +263,7 @@ export const AssetHubPage: React.FC = () => {
               onClick={() => setSelectedFolder('audio')}
             >
               <Folder size={14} className="text-text-tertiary" />
-              <span>原片音轨 ASR (0)</span>
+              <span>字幕示例 (0)</span>
             </div>
           </div>
 
@@ -282,7 +280,7 @@ export const AssetHubPage: React.FC = () => {
             <div className={styles.dropContent}>
               <UploadCloud size={24} className="text-purple-400 mb-1" />
               <div className="text-xs font-semibold text-white">点击导入素材</div>
-              <div className="text-[10px] text-text-tertiary">支持 MP4/MOV/AVI 批量切片</div>
+              <div className="text-[10px] text-text-tertiary">选择视频文件并添加演示条目</div>
             </div>
           </label>
         </aside>
@@ -291,12 +289,12 @@ export const AssetHubPage: React.FC = () => {
         <main className={styles.centerGridArea}>
           <div className={styles.gridHeaderRow}>
             <div className="flex items-center gap-2">
-              <span className={styles.gridHeaderTitle}>高清视频素材切片</span>
-              <span className={styles.clipCountTag}>共 {filteredClips.length} 个切片</span>
+              <span className={styles.gridHeaderTitle}>视频素材演示列表</span>
+              <span className={styles.clipCountTag}>共 {filteredClips.length} 条示例素材</span>
             </div>
             <label className="text-xs text-purple-400 hover:text-purple-300 cursor-pointer flex items-center gap-1">
               <Plus size={12} />
-              <span>导入新切片</span>
+              <span>添加视频演示项</span>
               <input
                 type="file"
                 multiple
@@ -312,13 +310,13 @@ export const AssetHubPage: React.FC = () => {
               <div className="w-12 h-12 rounded-xl bg-purple-950/40 border border-purple-800/40 flex items-center justify-center text-purple-400 mb-3">
                 <Video size={24} />
               </div>
-              <div className="text-sm font-semibold text-white mb-1">暂无导入素材切片</div>
+              <div className="text-sm font-semibold text-white mb-1">暂无示例素材</div>
               <div className="text-xs text-text-tertiary max-w-sm mb-4">
-                点击左侧「批量导入」或下方按钮上传原片，AI 将自动分析镜头切点并提取高清切片与字幕
+                选择文件只会在本页面添加示例条目。当前未接入视频分析、切片提取或字幕转写。
               </div>
               <label className={styles.pipelinePrimaryBtn}>
                 <UploadCloud size={14} />
-                <span>立即导入视频素材</span>
+                <span>添加演示条目</span>
                 <input
                   type="file"
                   multiple
@@ -342,10 +340,10 @@ export const AssetHubPage: React.FC = () => {
                       className={styles.aspectRatioThumb}
                       style={{ background: clip.bgGradient }}
                     >
-                      <span className={styles.resolutionBadge}>{clip.resolution}</span>
+                      <span className={styles.resolutionBadge}>示例 · {clip.resolution}</span>
                       <span className={styles.durationBadge}>{clip.duration}</span>
                       <div className={styles.hoverPlayMask}>
-                        <Play size={20} className="text-white fill-white" />
+                        <span className="text-xs text-white">预览未接入</span>
                       </div>
                     </div>
 
@@ -371,7 +369,7 @@ export const AssetHubPage: React.FC = () => {
           {activeClip ? (
             <>
               <div className={styles.inspectorHeader}>
-                <span>切片监看与 ASR 属性</span>
+                <span>示例属性与字幕文本</span>
                 <span className={styles.activeTag}>已选中</span>
               </div>
 
@@ -381,23 +379,18 @@ export const AssetHubPage: React.FC = () => {
                   className={styles.monitorScreen}
                   style={{ background: activeClip.bgGradient }}
                 >
-                  <button
-                    className={styles.monitorPlayBtn}
-                    onClick={() => setIsPlaying(!isPlaying)}
-                  >
-                    {isPlaying ? <Pause size={18} /> : <Play size={18} className="fill-white ml-0.5" />}
-                  </button>
+                  <span className="rounded-md bg-black/50 px-2 py-1 text-xs text-white">视频预览未接入</span>
                 </div>
               </div>
 
               {/* 核心指标 */}
               <div className={styles.metricsGroup}>
                 <div className={styles.metricItem}>
-                  <span className={styles.metricLabel}>合格置信度</span>
+                  <span className={styles.metricLabel}>示例置信度</span>
                   <span className={styles.metricValue}>{activeClip.confidence}%</span>
                 </div>
                 <div className={styles.metricItem}>
-                  <span className={styles.metricLabel}>爆点密度</span>
+                  <span className={styles.metricLabel}>示例密度</span>
                   <span className={styles.metricValue}>{activeClip.density} pts</span>
                 </div>
               </div>
@@ -405,8 +398,8 @@ export const AssetHubPage: React.FC = () => {
               {/* ASR 语音转写 */}
               <div className={styles.asrSection}>
                 <div className={styles.asrHeader}>
-                  <span>ASR 原片语音转写</span>
-                  <span className="text-[10px] text-purple-400">已校准</span>
+                  <span>示例字幕文本</span>
+                  <span className="text-[10px] text-purple-400">演示内容</span>
                 </div>
                 <div className={styles.asrBubble}>
                   {activeClip.transcript}
@@ -416,10 +409,10 @@ export const AssetHubPage: React.FC = () => {
               {/* 底部业务流转按钮组 */}
               <div className={styles.inspectorActions}>
                 <button className={styles.addToTimelineBtn} onClick={handleAddToTimeline}>
-                  <Scissors size={13} /> 添加到剪辑时间轴
+                  <Scissors size={13} /> 时间轴联动（未接入）
                 </button>
                 <button className={styles.sendToScriptBtn} onClick={handleSendToScriptStudio}>
-                  <Sparkles size={13} /> 一键送入剧本工坊
+                  <Sparkles size={13} /> 打开剧本工坊（不传素材）
                 </button>
               </div>
             </>

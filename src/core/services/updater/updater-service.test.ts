@@ -55,23 +55,23 @@ describe('UpdaterService Enhanced Suite', () => {
         name: 'Fablr v2.3.0 剧作工坊重大升级',
         body: '- 优化 5 轨剪辑时间轴\n- 增强多 Agent 剧本研磨',
         published_at: '2026-08-30T10:00:00Z',
-        html_url: 'https://github.com/agions/fablr/releases/tag/v2.3.0',
+        html_url: 'https://github.com/tarai-dl/fablr/releases/tag/v2.3.0',
         assets: [
           {
             name: 'Fablr_2.3.0_x64.dmg',
-            browser_download_url: 'https://github.com/agions/fablr/releases/download/v2.3.0/Fablr_2.3.0_x64.dmg',
+            browser_download_url: 'https://github.com/tarai-dl/fablr/releases/download/v2.3.0/Fablr_2.3.0_x64.dmg',
             size: 45000000,
             content_type: 'application/octet-stream',
           },
           {
             name: 'Fablr_2.3.0_x64_en-US.msi',
-            browser_download_url: 'https://github.com/agions/fablr/releases/download/v2.3.0/Fablr_2.3.0_x64.msi',
+            browser_download_url: 'https://github.com/tarai-dl/fablr/releases/download/v2.3.0/Fablr_2.3.0_x64.msi',
             size: 55000000,
             content_type: 'application/octet-stream',
           },
           {
             name: 'Fablr_2.3.0_amd64.AppImage',
-            browser_download_url: 'https://github.com/agions/fablr/releases/download/v2.3.0/Fablr_2.3.0.AppImage',
+            browser_download_url: 'https://github.com/tarai-dl/fablr/releases/download/v2.3.0/Fablr_2.3.0.AppImage',
             size: 65000000,
             content_type: 'application/octet-stream',
           },
@@ -97,7 +97,7 @@ describe('UpdaterService Enhanced Suite', () => {
         name: 'Fablr v2.3.0',
         body: 'Notes',
         published_at: '2026-08-30T10:00:00Z',
-        html_url: 'https://github.com/agions/fablr/releases/tag/v2.3.0',
+        html_url: 'https://github.com/tarai-dl/fablr/releases/tag/v2.3.0',
       };
 
       // 第一次失败，第二次成功
@@ -120,9 +120,9 @@ describe('UpdaterService Enhanced Suite', () => {
   describe('openDownloadPage', () => {
     it('should open mirror download url properly', () => {
       const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
-      updaterService.openDownloadPage('https://github.com/agions/fablr/file.dmg', 'https://ghproxy.net');
+      updaterService.openDownloadPage('https://github.com/tarai-dl/fablr/file.dmg', 'https://ghproxy.net');
       expect(openSpy).toHaveBeenCalledWith(
-        'https://ghproxy.net/https://github.com/agions/fablr/file.dmg',
+        'https://ghproxy.net/https://github.com/tarai-dl/fablr/file.dmg',
         '_blank',
         'noopener,noreferrer'
       );

@@ -1,41 +1,27 @@
-# 自定义模型与 Agent 扩展
+# 历史 AI 与语音代码参考
 
-## 1. 接入自定义大模型提供商
+> Fablr 已停止独立维护。本页只记录历史代码和实现位置。当前版本、发布和支持信息请查看 [soli-lume（剧枢）](https://github.com/Agions/soli-lume)。
 
-Fablr 的多 Agent 研磨体系（`multiAgentDramaPipeline`）基于适配器模式设计，天然支持接入任何兼容 OpenAI 标准接口的模型网关或本地模型。
+## 剧本模板流水线
 
-### 在设置中心配置
-在客户端 `设置中心` → `模型提供商` 中填入：
-- **API Endpoint**：例如 `https://api.deepseek.com/v1` 或 本地 Ollama `http://localhost:11434/v1`
-- **API Key**：您的授权密钥（100% 加密存储于本地安全存储中）
-- **模型名称**：如 `deepseek-chat`、`gpt-4o`、`qwen-2.5-72b`
+`src/core/services/ai/script/drama-agents.ts` 定义了 Fablr 的 `DramaDeconstructAgent`、`HookCraftAgent`、`CommentaryWriterAgent`、`StoryboardAlignerAgent` 和 `multiAgentDramaPipeline`。当前实现使用固定示例内容和模板逻辑。该文件中的流水线本身不会调用大语言模型，也不会根据 `transcriptList` 或 `keyFramesDescriptions` 执行模型推理。
 
----
+相关行为可以从 `src/core/services/ai/script/drama-agents.test.ts` 查看。修改这部分历史代码时，先更新或补充对应测试，再核对调用方对输出结构的依赖。
 
-## 2. 扩展新赛道解说 Prompt 模板
+## 模型请求代码
 
-若想新增专属的解说题材（例如 `科技科普解说`、`游戏高光解说`），可以在 `drama-agents.ts` 中扩展 `DRAMA_GENRE_PROMPTS`：
+模型服务由另一组代码处理。Rust 侧入口位于 `src-tauri/src/commands/llm.rs`，模型目录及提供者实现位于 `src-tauri/crates/media/src/llm/`，其中 `providers/` 包含路由和各提供者请求实现。前端请求适配代码位于 `src/core/services/providers/`。
 
-```typescript
-export const DRAMA_GENRE_PROMPTS: Record<string, GenrePromptConfig> = {
-  custom_tech: {
-    genre: 'custom_tech',
-    genreLabel: '科技硬核解说',
-    directorPrompt: `你是一位专业科技博主，善于将复杂的底层原理用通俗比喻拆解。请提炼一个反直觉的黄金 3 秒 Hook，并规划 4 段式递进骨架...`,
-    writerTone: '通俗生动、节奏明快、充满极客探索感',
-  },
-};
-```
+这些文件共同构成 Fablr 历史版本的实现参考。请以现有类型、调用链和测试为准，不要把模板流水线描述为会自动协调多个在线 Agent。
 
----
+## 语音合成代码
 
-## 3. 自定义 TTS 配音引擎扩展
+前端服务位于 `src/core/services/ai/voice-synthesis-service.ts`，Tauri 调用封装位于 `src/core/tauri/methods/tts.ts`，Rust 实现位于 `src-tauri/crates/media/src/ai_engine/tts_core.rs`。当前 Rust 实现通过外部 `edge-tts` 命令完成语音合成；需要时可使用 `FABLR_EDGE_TTS_PATH` 指定命令位置。它不提供旧版示例中描述的通用 `ITTSEngine` 插件接口或内置本地 TTS 引擎。
 
-Fablr 默认内置 Edge-TTS 与本地 TTS 引擎，若需对接自定义语音合成提供商（如 CosyVoice / ChatTTS），可在 `src/core/services/ai/voice-synthesis-service.ts` 中实现统一的接口：
+## 查看变更前后的实现
 
-```typescript
-export interface ITTSEngine {
-  synthesize(text: string, voiceId: string, speed: number): Promise<ArrayBuffer>;
-  listVoices(): Promise<VoiceOption[]>;
-}
+```bash
+git log --oneline -- src/core/services/ai/script/drama-agents.ts
+git log --oneline -- src-tauri/crates/media/src/llm
+git log --oneline -- src-tauri/crates/media/src/ai_engine/tts_core.rs
 ```

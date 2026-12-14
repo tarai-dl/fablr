@@ -3,7 +3,7 @@
  *
  * 触发方式：
  *  - 按 ? 键
- *  - 菜单 Help → Keyboard Shortcuts
+ *  - 点击布局栏中的快捷键按钮
  */
 import React, { useEffect, useCallback } from 'react';
 import {
@@ -32,48 +32,15 @@ interface ShortcutCategory {
 
 const KEYBOARD_SHORTCUTS: ShortcutCategory[] = [
   {
-    category: '播放控制',
+    category: '视频播放器',
     items: [
       { key: 'Space', desc: '播放 / 暂停' },
-      { key: 'K', desc: '暂停' },
-      { key: 'J', desc: '后退 3 秒' },
-      { key: 'L', desc: '前进 3 秒' },
-      { key: '←', desc: '后退 1 秒' },
-      { key: '→', desc: '前进 1 秒' },
-    ],
-  },
-  {
-    category: '入出点标记',
-    items: [
-      { key: 'I', desc: '标记入点' },
-      { key: 'O', desc: '标记出点' },
-    ],
-  },
-  {
-    category: '项目操作',
-    items: [
-      { key: '⌘S / Ctrl+S', desc: '保存项目' },
-      { key: '⌘Z / Ctrl+Z', desc: '撤销' },
-      { key: '⇧⌘Z / Ctrl+Shift+Z', desc: '重做' },
-      { key: '⌘E / Ctrl+E', desc: '导出' },
-      { key: '⌘A / Ctrl+A', desc: '全选' },
-    ],
-  },
-  {
-    category: '片段编辑',
-    items: [
-      { key: 'Delete', desc: '删除选中片段' },
-      { key: '⌘C / Ctrl+C', desc: '复制' },
-      { key: '⌘V / Ctrl+V', desc: '粘贴' },
-    ],
-  },
-  {
-    category: '时间线',
-    items: [
-      { key: '↑', desc: '放大时间线' },
-      { key: '↓', desc: '缩小时间线' },
-      { key: 'Home', desc: '跳转到开头' },
-      { key: 'End', desc: '跳转到结尾' },
+      { key: 'K', desc: '播放 / 暂停' },
+      { key: '← / →', desc: '后退 / 前进 5 秒' },
+      { key: 'J / L', desc: '后退 / 前进 10 秒' },
+      { key: 'M', desc: '静音 / 取消静音' },
+      { key: 'F', desc: '切换全屏' },
+      { key: '↑ / ↓', desc: '提高 / 降低音量' },
     ],
   },
 ];
@@ -125,7 +92,7 @@ export const ShortcutOverlay = React.memo<ShortcutOverlayProps>(
               键盘快捷键
             </DialogTitle>
             <DialogDescription className={styles.description}>
-              Keyboard Shortcuts — 按 <kbd className={styles.inlineKbd}>?</kbd> 键快速打开
+              仅在视频播放器已加载时生效。按 <kbd className={styles.inlineKbd}>?</kbd> 打开此清单
             </DialogDescription>
           </DialogHeader>
 

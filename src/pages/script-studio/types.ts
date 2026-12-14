@@ -8,7 +8,7 @@ export interface ScriptBlock {
   durationEstimate: number;
   linkedClipIds: string[];
   collapsed: boolean;
-  isAiGenerated: boolean;
+  isExampleContent: boolean;
 }
 
 export interface CharacterItem {
